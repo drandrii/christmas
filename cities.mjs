@@ -1,0 +1,3 @@
+export const cities={
+London:[51.51,-.13],Birmingham:[52.48,-1.9],Manchester:[53.48,-2.24],Leeds:[53.8,-1.55],Liverpool:[53.41,-2.99],Bristol:[51.45,-2.59],Cardiff:[51.48,-3.18],Glasgow:[55.86,-4.25],Edinburgh:[55.95,-3.19],Belfast:[54.6,-5.93],Aberdeen:[57.15,-2.1],Newcastle:[54.98,-1.62],Nottingham:[52.95,-1.15],Brighton:[50.82,-.14],Plymouth:[50.38,-4.14],Norwich:[52.63,1.3],Oxford:[51.75,-1.26],Cambridge:[52.21,.12],Inverness:[57.48,-4.22],Southampton:[50.91,-1.4],Swansea:[51.62,-3.94],Sheffield:[53.38,-1.47],Leicester:[52.64,-1.13],Hull:[53.75,-.34],Dundee:[56.46,-2.97],Derry:[55,-7.32],Coventry:[52.41,-1.51],York:[53.96,-1.08],Bath:[51.38,-2.36],Reading:[51.46,-.97],Exeter:[50.72,-3.53]}
+export const xy=([lat,lon])=>[(lon+9)*34,(61-lat)*56]

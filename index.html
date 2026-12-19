@@ -1,0 +1,102 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Christmas Post Office · UA Vibe</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#faf6ec;color:#123831;font:16px Arial;max-width:1350px;padding:0 5%}header,nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}header{height:82px;border-bottom:1px solid #173c3226}b{font-size:22px;letter-spacing:-1px}b span{color:#1366b5;border-bottom:4px solid #ffcd37}a{color:inherit;text-decoration:none;font-size:14px}button,input,textarea{font:inherit;color:inherit;border:1px solid #173c3233;background:transparent;padding:12px;border-radius:10px}button{cursor:pointer;font-weight:bold;font-size:14px}button:hover{background:#163c3010}h1{font:normal clamp(38px,5vw,74px) Georgia;letter-spacing:-.045em;margin:12px 0}article{text-align:center;margin:44px auto 36px}small{letter-spacing:3px;font:bold 11px Arial;color:#a33828}p{margin:0;line-height:1.5}section{gap:4%;align-items:center}figure{margin:0;width:62%;position:relative}canvas{width:100%;display:block;border-radius:14px;box-shadow:0 15px 30px #25332929}aside{flex:1;min-width:0}input,textarea{width:100%;background:#fffdf7;margin:7px 0 16px;resize:vertical;line-height:1.35}label{font:bold 14px Arial}#save{background:#ad3326;color:white;width:100%;padding:16px;font-size:16px}#save:hover{background:#912b20}#shuffle{border:none;color:#a33828;padding:4px}footer{margin:40px 0;font-size:13px}#palette{display:flex;gap:12px;margin:10px 0 20px}#palette button{border-radius:50%;width:30px;height:30px;border:2px solid #faf6ec}button[aria-pressed=true]{outline:2px solid #aa3725} @media(max-width:800px){section{display:block}figure{width:100%;margin-bottom:26px}article{margin:24px auto}header{height:66px}nav{gap:10px}a{font-size:12px}footer{flex-wrap:wrap}}
+</style>
+<header><a href="https://getuavibe.com/"><b><span>UA</span> VIBE</b></a><nav><a id=back href="https://getuavibe.com/">← AI Platform</a><button id=lang>UA</button></nav></header>
+<article><small>✦　 LONDON　 •　 KYIV　 ✦</small><h1 id=title>Christmas Post Office</h1><p id=sub>Make a little piece of home to send across the miles.</p></article>
+<section><figure><canvas width=1500 height=1100 role=img aria-label="Christmas postcard"></canvas></figure>
+<aside><label id=theme>Night sky</label><div id=palette></div>
+<label for=to id=recipient>To</label><input id=to maxlength=30 placeholder="Someone you love">
+<details><summary id=magic></summary><p id=explain></p><input id=detail maxlength=180 aria-labelledby=magic><button id=generate disabled></button><p id=aiState role=status></p></details><nav><label for=msg id=wish>Christmas wish</label><button id=shuffle>↻ New wish</button></nav>
+<textarea rows=3 id=msg maxlength=125></textarea>
+<label for=sender id=from>From</label><input id=sender maxlength=30 placeholder="Your name">
+<button id=save>↓　Download postcard</button></aside></section>
+<style>
+#board{margin-top:60px;background:#102f33;color:#fff4d9;border-radius:24px;padding:4%;display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+#isles{position:relative;aspect-ratio:400/640;background:url(uk.svg) center/contain no-repeat;width:min(100%,400px);margin:auto}
+#isles button{position:absolute;padding:0;width:14px;height:14px;background:#b2d0c7;border-radius:50%;border:2px solid #102f33;transform:translate(-50%,-50%)}
+#isles button.lit{background:#ffc552;box-shadow:0 0 12px #ffca64}
+#isles button[aria-pressed=true]{outline:2px solid white;background:#de5035;z-index:2}
+#board h2{font:42px Georgia;margin:10px 0}
+#board small{color:#ffcc64}#board button:not(#isles button),#generate{background:#ffcc64;color:#102f33}
+select{padding:10px;border-radius:8px;font:inherit;margin:14px 0;width:100%}
+#board textarea{color:#102f33}#feed{max-height:190px;overflow:auto;margin-bottom:18px}
+#feed p{padding:12px 0;border-bottom:1px solid #ffffff40;overflow-wrap:anywhere}
+details{margin-bottom:14px}summary{cursor:pointer;font-weight:bold}details p,#board p{font-size:14px;margin:10px 0}
+#detail{margin-bottom:8px}
+@media(max-width:800px){#board{display:block;padding:22px}#isles{max-width:290px}#board h2{font-size:32px}}
+</style>
+<div id=board><div id=isles></div><div>
+<small id=community></small><h2 id=heading></h2>
+<p id=guide></p><label for=city id=locationLabel></label><select id=city></select>
+<div id=feed aria-live=polite></div>
+<label for=publicText id=publicLabel></label>
+<textarea id=publicText maxlength=125 rows=3></textarea>
+<p id=notice></p><button id=post></button> <button id=refresh></button><p id=status role=status></p>
+</div></div>
+<footer><span>✦　UA VIBE　 /　 2026</span><span id=privacy>Your postcard is private by default.</span></footer>
+<script>
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),gold='#ffcc64',snow='#fff4d9',ink='#10243b',themes=[['#091d43','#387aa2'],['#052e32','#309486'],['#461632','#c65b54']]
+let ua=false,t=0,i=0
+const wishes=[['Wherever we celebrate this year, there’s always a place for you at my table.','May your kitchen smell of cinnamon and your home ring with laughter.','Sending a hug across the miles until we can sing carols together again.'],['Де б ми не святкували цього року, за моїм столом завжди є місце для тебе.','Нехай у домі пахне кутею, лунають колядки й збираються рідні.','Обіймаю через усі кордони. Мрію про Різдво, коли ми знову будемо разом.']]
+function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function dot(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function poly(f,...a){c.fillStyle=f;c.beginPath();for(let j=0;j<a.length;j+=2)c.lineTo(a[j],a[j+1]);c.fill()}
+function star(x,y,r,n=4,f=gold){let a=[];for(let j=0;j<n*2;j++){let k=j*Math.PI/n,l=j%2?r*.32:r;a.push(x+Math.sin(k)*l,y+Math.cos(k)*l)}poly(f,...a)}
+function draw(){
+let seed=34,R=()=> (seed=seed*16807%2147483647)/2147483647
+let g=c.createLinearGradient(0,0,0,1000);g.addColorStop(0,themes[t][0]);g.addColorStop(1,themes[t][1]);rect(0,0,1500,1100,g)
+for(let j=0;j<470;j++){let x=1500*R(),y=900*R();if(x>260&&x<1240&&y>195&&y<620)continue;j%12?dot(x,y,R()*3,snow):star(x,y,R()*15+6)}
+for(let x of [0,580,1150])dot(x,1740,1030,'#ffffff22')
+function pine(x,y,h){rect(x-5,y-40,10,45,ink);for(let j=0;j<4;j++){let w=h*(.12+j*.045),a=y-h+j*h*.19;poly('#09333c',x,a,x-w,a+h*.39,x+w,a+h*.39);poly('#daebe9',x,a,x-w*.85,a+h*.33,x,a+h*.24,x+w*.84,a+h*.33)}}
+for(let x=0;x<1550;x+=42)pine(x,825,80+R()*120)
+rect(0,810,1500,290,'#dcebed')
+function tower(x,y,s){c.save();c.translate(x,y);c.scale(s,s)
+rect(-62,0,124,400,'#cb7543');rect(-48,0,96,400,'#763b32')
+for(let a=-40;a<=40;a+=20)rect(a,80,8,300,gold)
+poly(ink,-78,-60,78,-60,35,-139,0,-265,-35,-139);rect(-34,-157,68,56,'#c18446')
+for(let a=-24;a<30;a+=16)rect(a,-150,7,35,gold)
+for(let a of [-65,59,78,217])rect(-72,a,144,10,snow)
+dot(0,0,54,ink);dot(0,0,46,snow)
+for(let a=0;a<12;a++){c.rotate(Math.PI/6);rect(-2,-43,4,8,ink)}
+rect(-3,-32,6,35,ink);c.rotate(1);rect(-3,-27,6,30,ink);c.restore()}
+tower(165,517,1)
+function church(x,y,s){c.save();c.translate(x,y);c.scale(s,s);rect(-68,0,136,390,snow);rect(-77,0,154,15,'#167376')
+for(let a of [-43,0,43]){dot(a,62,13,ink);rect(a-13,62,26,64,ink);rect(a-5,62,10,54,gold)}
+c.fillStyle=gold;c.beginPath();c.moveTo(-75,0);c.bezierCurveTo(-105,-85,-25,-79,0,-157);c.bezierCurveTo(25,-79,105,-85,75,0);c.fill();rect(-3,-205,6,65,gold);rect(-23,-188,46,6,gold);poly('#fff0a3',-56,-10,-42,-63,-10,-108,-27,-10);c.restore()}
+church(1310,497,1);church(1185,604,.74);church(1430,605,.8)
+for(let x=-40;x<1560;x+=112){let y=735+R()*100;rect(x-52,y,104,170,['#b54335','#226366','#c88a44','#863d43'][Math.floor(R()*4)]);rect(x+25,y-59,16,58,ink);poly(ink,x-65,y,x,y-76,x+65,y);poly(snow,x-68,y,x,y-85,x+68,y,x+50,y,x,y-63,x-50,y);dot(x,y-21,9,gold);for(let a of [-35,9])for(let b of [17,74]){rect(x+a,y+b,27,39,ink);rect(x+a+4,y+b+4,19,31,gold);rect(x+a+12,y+b,3,38,ink)}}
+for(let x of [0,490,1080,1550]){c.fillStyle='#eff6ef';c.beginPath();c.ellipse(x,1055,570,166,0,0,7);c.fill()}
+rect(0,990,1500,110,snow)
+for(let x of [25,348,1090,1490])pine(x,987,235+R()*130)
+pine(750,970,343);star(750,620,35,8)
+for(let j=0;j<46;j++){let y=690+R()*248;dot(750+(R()-.5)*(y-585)*.48,y,5,j%3?gold:'#d74932')}
+
+for(let j=0;j<310;j++)dot(R()*1500,625+R()*350,R()*3,snow)
+for(let x=0;x<=1500;x+=50){star(x,1045,24,8,'#ab372a');star(x+25,1045,10,4,ink)}
+star(750,128,88,8);star(750,128,49,8,'#bd442f');star(750,128,25,8,snow)
+for(let a of [-1,1])for(let j=1;j<=5;j++)star(750+a*(95+j*34),128,13-j*2)
+c.textAlign='center'
+function line(str,y,size,color=snow,width=980){c.fillStyle=color;c.font=size+'px Georgia';c.fillText(str,750,y,width)}
+line($('to').value,263,42,gold)
+line(ua?'З Різдвом!':'Merry Christmas!',380,125,snow,1010)
+c.font='40px Georgia'
+let lines=[''];for(let word of $('msg').value.trim().split(/\s+/)){let last=lines.length-1;if(c.measureText(lines[last]+word).width>860&&lines[last])lines.push(word+' ');else lines[last]+=word+' '}
+if(lines.length>3||lines.some(l=>c.measureText(l).width>950)){let chars=Array.from(msg.value.trim());lines=[];while(chars.length)lines.push(chars.splice(0,Math.ceil(chars.length/(3-lines.length))).join(''))} lines.forEach((l,j)=>line(l.trim(),447+j*43,40,snow,860))
+line($('sender').value,Math.max(553,450+lines.length*43),38,gold,680)
+}
+function render(){
+document.documentElement.lang=ua?'uk':'en'
+let labels=ua?['EN','Різдвяна пошта','Надішліть частинку дому тим, хто далеко.','Нічне небо','Кому','Побажання','↻ Інше побажання','Від кого','↓　Завантажити листівку','Ваша листівка приватна за замовчуванням.','← ШІ-платформа']:['UA','Christmas Post Office','Make a little piece of home to send across the miles.','Night sky','To','Christmas wish','↻ New wish','From','↓　Download postcard','Your postcard is private by default.','← AI Platform']
+'lang title sub theme recipient wish shuffle from save privacy back'.split(' ').forEach((id,k)=>$(id).textContent=labels[k])
+$('to').placeholder=ua?'Ім’я отримувача':'Someone you love';$('sender').placeholder=ua?'Ваше ім’я':'Your name'
+$('palette').replaceChildren()
+themes.forEach(([color],j)=>{let b=document.createElement('button');b.style.background=color;b.title=(ua?['Синє','Смарагдове','Бордове']:['Midnight','Emerald','Berry'])[j];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',j===t);b.onclick=()=>{t=j;render();$('palette').children[j].focus()};$('palette').append(b)})
+draw()}
+$('lang').onclick=()=>{if($('msg').value===wishes[+ua][i])$('msg').value=wishes[+!ua][i];ua=!ua;render()}
+$('shuffle').onclick=()=>{i=(i+1)%3;$('msg').value=wishes[+ua][i];draw()}
+$('save').onclick=()=>{let a=document.createElement('a');a.download='UA-Vibe-Christmas.png';a.href=canvas.toDataURL();a.click()}
+document.oninput=draw;$('msg').value=wishes[0][0];render()
+</script><script type=module src="./app.mjs"></script></html>
+
+

@@ -1,0 +1,1 @@
+{"name":"ua-vibe-christmas","private":true,"engines":{"node":">=22.14"},"scripts":{"start":"node --experimental-sqlite server.mjs","moderate":"node --experimental-sqlite server.mjs"}}
